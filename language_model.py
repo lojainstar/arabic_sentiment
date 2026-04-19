@@ -1,20 +1,25 @@
-from typing import List, Dict
-from collections import defaultdict
+from collections import defaultdict, Counter
+import math
 
-class NGramModel:
-    """
-    Simple N-gram language model.
-    """
+class NgramModel:
 
-    def __init__(self, n: int):
+    def __init__(self, n=2):
         self.n = n
-        self.model = defaultdict(int)
+        self.counts = defaultdict(Counter)
+        self.context_counts = Counter()
+        self.vocab = set()
 
-    def train(self, tokens: List[str]) -> None:
-        for i in range(len(tokens) - self.n + 1):
-            ngram = tuple(tokens[i:i + self.n])
-            self.model[ngram] += 1
+    def train(self, sentences):
+        for sent in sentences:
+            sent = ["<s>"]*(self.n-1) + sent + ["</s>"]
 
-    def get_probability(self, ngram: tuple) -> float:
-        total = sum(self.model.values())
-        return self.model[ngram] / total if total > 0 else 0.0
+            for i in range(len(sent)-self.n+1):
+                context = tuple(sent[i:i+self.n-1])
+                word = sent[i+self.n-1]
+
+                self.counts[context][word] += 1
+                self.context_counts[context] += 1
+                self.vocab.add(word)
+
+    def prob(self, context, word):
+        return (self.counts[context][word] + 1) / (self.context_counts[context] + len(self.vocab))

@@ -1,27 +1,18 @@
-from typing import List
 import re
+from typing import List
 
-def clean_text(text: str) -> str:
-    """
-    Clean Arabic text by removing punctuation and special characters.
+class ArabicPreprocessor:
 
-    Args:
-        text (str): Input text.
+    def clean(self, text: str) -> str:
+        text = re.sub(r'[\u064B-\u065F]', '', text)  # تشكيل
+        text = re.sub(r'[إأآٱ]', 'ا', text)          # توحيد الألف
+        text = text.replace('ة', 'ه')
+        text = re.sub(r'http\S+', '', text)          # روابط
+        text = re.sub(r'@\w+', '', text)             # منشن
+        text = text.replace('#', '')
+        text = re.sub(r'[^\w\s\u0600-\u06FF]', '', text)
+        text = re.sub(r'(.)\1+', r'\1', text)        # تكرار الحروف
+        return text.strip()
 
-    Returns:
-        str: Cleaned text.
-    """
-    text = re.sub(r'[^\w\s]', '', text)
-    return text
-
-def tokenize(text: str) -> List[str]:
-    """
-    Tokenize Arabic text into words.
-
-    Args:
-        text (str): Input text.
-
-    Returns:
-        List[str]: List of tokens.
-    """
-    return text.split()
+    def tokenize(self, text: str) -> List[str]:
+        return text.split()
